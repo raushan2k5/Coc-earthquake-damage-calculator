@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earthquake Spell Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111520;
+    --card: #161b28;
+    --border: #2a3550;
+    --accent: #e8a020;
+    --accent2: #ff6b35;
+    --red: #e84040;
+    --green: #3dd68c;
+    --text: #dce6f7;
+    --muted: #7a8aaa;
+    --crack: #c97a10;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 50% 0%, #1a2540 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, #1a2030 39px, #1a2030 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, #1a2030 39px, #1a2030 40px);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-shadow: 0 0 30px rgba(232,160,32,0.4);
+    line-height: 1;
+  }
+
+  .logo span { color: var(--accent2); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 520px;
+    animation: fadeUp 0.6s ease both 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .section-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  input[type="number"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 12px 16px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,160,32,0.15);
+  }
+
+  .eq-controls {
+    margin-bottom: 24px;
+  }
+
+  .eq-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .eq-counter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .count-btn {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--accent);
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Rajdhani', sans-serif;
+    flex-shrink: 0;
+  }
+  .count-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+  .count-btn:active { transform: scale(0.93); }
+
+  .count-display {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 48px;
+    text-align: center;
+    text-shadow: 0 0 20px rgba(232,160,32,0.5);
+  }
+
+  .eq-icons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .eq-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  .eq-icon.active { background: rgba(232,160,32,0.2); border: 1px solid var(--accent); }
+  .eq-icon.inactive { background: var(--surface); border: 1px solid var(--border); opacity: 0.3; }
+
+  /* Results */
+  .results {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .total-damage {
+    text-align: right;
+  }
+
+  .total-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .total-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent2);
+    line-height: 1;
+    text-shadow: 0 0 20px rgba(255,107,53,0.4);
+  }
+
+  .hp-bar-wrap {
+    margin-bottom: 16px;
+  }
+
+  .hp-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .hp-bar {
+    height: 14px;
+    background: #1e2535;
+    border-radius: 7px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--border);
+  }
+
+  .hp-fill {
+    height: 100%;
+    border-radius: 7px;
+    background: linear-gradient(90deg, var(--green), #2ab570);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+
+  .hp-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: rgba(255,255,255,0.4);
+    border-radius: 0 7px 7px 0;
+  }
+
+  .dmg-fill {
+    position: absolute;
+    top: 0; bottom: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: all 0.5s cubic-bezier(0.4,0,0.2,1);
+    opacity: 0.85;
+  }
+
+  /* Per-spell table */
+  .spell-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .spell-table th {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 4px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .spell-table td {
+    padding: 8px 8px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    border-bottom: 1px solid #1e2535;
+  }
+
+  .spell-table tr:last-child td { border-bottom: none; }
+
+  .spell-num { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .spell-pct { color: var(--accent); }
+  .spell-hp  { color: var(--text); }
+  .spell-bar-cell { width: 35%; }
+
+  .mini-bar {
+    height: 6px;
+    background: #1e2535;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+  }
+
+  .remaining-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .remaining-badge.alive { background: rgba(61,214,140,0.15); color: var(--green); border: 1px solid rgba(61,214,140,0.3); }
+  .remaining-badge.critical { background: rgba(232,64,64,0.15); color: var(--red); border: 1px solid rgba(232,64,64,0.3); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .stat-key {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stat-val {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .crack-emoji { font-size: 18px; }
+
+  .note {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 16px;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡ EARTH<span>QUAKE</span> CALC</div>
+  <div class="subtitle">Clash of Clans · Spell Damage</div>
+</header>
+
+<div class="card">
+
+  <!-- Inputs -->
+  <div class="section-label">Building Info</div>
+  <div class="input-row">
+    <div class="input-group">
+      <label>Total HP</label>
+      <input type="number" id="hp" placeholder="e.g. 1500" min="1" oninput="calc()">
+    </div>
+    <div class="input-group">
+      <label>EQ Damage %</label>
+      <input type="number" id="pct" placeholder="e.g. 29" min="1" max="100" step="0.1" oninput="calc()">
+    </div>
+  </div>
+
+  <!-- EQ Count -->
+  <div class="eq-controls">
+    <div class="eq-title">Number of Earthquake Spells</div>
+    <div class="eq-counter">
+      <button class="count-btn" onclick="changeEQ(-1)">−</button>
+      <div class="count-display" id="eqCount">1</div>
+      <button class="count-btn" onclick="changeEQ(1)">+</button>
+      <div class="eq-icons" id="eqIcons"></div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results" style="display:none">
+
+    <div class="results-header">
+      <div>
+        <div class="total-label">Total HP Removed</div>
+        <div class="total-value" id="totalDmg">—</div>
+      </div>
+      <div class="total-damage">
+        <div class="total-label">Remaining HP</div>
+        <div id="remainBadge" class="remaining-badge alive">—</div>
+      </div>
+    </div>
+
+    <!-- HP Bar -->
+    <div class="hp-bar-wrap">
+      <div class="hp-bar-labels">
+        <span>0</span>
+        <span id="maxHpLabel">—</span>
+      </div>
+      <div class="hp-bar">
+        <div class="hp-fill" id="hpFill" style="width:100%"></div>
+        <div class="dmg-fill" id="dmgFill" style="left:0;width:0"></div>
+      </div>
+      <div class="hp-bar-labels" style="margin-top:4px">
+        <span style="color:var(--accent)">▓ Damage</span>
+        <span style="color:var(--green)">▓ Remaining</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Summary stats -->
+    <div class="stat-row">
+      <span class="stat-key">Total % Dealt</span>
+      <span class="stat-val" id="totalPct" style="color:var(--accent2)">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-key">HP Remaining</span>
+      <span class="stat-val" id="hpRemain" style="color:var(--green)">—</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Per spell breakdown -->
+    <div class="section-label" style="margin-bottom:8px">Per Spell Breakdown</div>
+    <table class="spell-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>% of Max HP</th>
+          <th>HP Dmg</th>
+          <th class="spell-bar-cell">Relative</th>
+        </tr>
+      </thead>
+      <tbody id="spellRows"></tbody>
+    </table>
+  </div>
+
+  <div class="note">Formula: Nth spell = Base% ÷ (2N−1) · Each spell damages % of original max HP</div>
+</div>
+
+<script>
+  let eqCount = 1;
+
+  function changeEQ(d) {
+    eqCount = Math.max(1, Math.min(20, eqCount + d));
+    document.getElementById('eqCount').textContent = eqCount;
+    renderIcons();
+    calc();
+  }
+
+  function renderIcons() {
+    const wrap = document.getElementById('eqIcons');
+    wrap.innerHTML = '';
+    const show = Math.min(eqCount, 10);
+    for (let i = 0; i < 10; i++) {
+      const el = document.createElement('div');
+      el.className = 'eq-icon ' + (i < show ? 'active' : 'inactive');
+      el.textContent = '💥';
+      wrap.appendChild(el);
+    }
+    if (eqCount > 10) {
+      const more = document.createElement('div');
+      more.style.cssText = 'font-size:12px;color:var(--accent);align-self:center;font-family:Rajdhani,sans-serif;font-weight:700';
+      more.textContent = '+' + (eqCount - 10);
+      wrap.appendChild(more);
+    }
+  }
+
+  function calc() {
+    const hp = parseFloat(document.getElementById('hp').value);
+    const pct = parseFloat(document.getElementById('pct').value);
+    const res = document.getElementById('results');
+
+    if (!hp || !pct || hp <= 0 || pct <= 0) { res.style.display = 'none'; return; }
+
+    res.style.display = 'block';
+
+    // Per-spell damage
+    let spells = [];
+    let totalDmgPct = 0;
+    for (let n = 1; n <= eqCount; n++) {
+      const p = pct / (2 * n - 1);
+      const dmgHp = (p / 100) * hp;
+      spells.push({ pct: p, hp: dmgHp });
+      totalDmgPct += p;
+    }
+
+    const totalDmgHp = Math.min((totalDmgPct / 100) * hp, hp);
+    const remainHp = Math.max(hp - totalDmgHp, 0);
+    const remainPct = (remainHp / hp) * 100;
+    const dmgPct = Math.min(totalDmgPct, 100);
+
+    // Update header values
+    document.getElementById('totalDmg').textContent = Math.round(totalDmgHp).toLocaleString();
+    document.getElementById('maxHpLabel').textContent = hp.toLocaleString();
+    document.getElementById('totalPct').textContent = totalDmgPct.toFixed(1) + '%';
+    document.getElementById('hpRemain').textContent = Math.round(remainHp).toLocaleString() + ' HP';
+
+    const badge = document.getElementById('remainBadge');
+    badge.textContent = Math.round(remainHp).toLocaleString() + ' HP';
+    badge.className = 'remaining-badge ' + (remainPct < 25 ? 'critical' : 'alive');
+
+    // HP bar
+    const hpFill = document.getElementById('hpFill');
+    const dmgFill = document.getElementById('dmgFill');
+    const dmgBarPct = Math.min(dmgPct, 100);
+    hpFill.style.width = (100 - dmgBarPct) + '%';
+    hpFill.style.marginLeft = dmgBarPct + '%';
+    dmgFill.style.width = dmgBarPct + '%';
+
+    // Spell rows
+    const tbody = document.getElementById('spellRows');
+    tbody.innerHTML = '';
+    const maxSpellHp = spells[0].hp;
+    spells.forEach((s, i) => {
+      const relPct = (s.hp / maxSpellHp) * 100;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="spell-num">${i + 1}</td>
+        <td class="spell-pct">${s.pct.toFixed(2)}%</td>
+        <td class="spell-hp">${Math.round(s.hp).toLocaleString()}</td>
+        <td class="spell-bar-cell">
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${relPct}%"></div></div>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Init icons
+  renderIcons();
+</script>
+</body>
+</html>
