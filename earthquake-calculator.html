@@ -17,6 +17,7 @@
     --accent2: #ff6b35;
     --red: #e84040;
     --green: #3dd68c;
+    --purple: #b366ff;
     --text: #dce6f7;
     --muted: #7a8aaa;
     --crack: #c97a10;
@@ -90,6 +91,11 @@
     text-transform: uppercase;
     color: var(--muted);
     margin-bottom: 10px;
+    margin-top: 20px;
+  }
+
+  .section-label:first-of-type {
+    margin-top: 0;
   }
 
   .input-row {
@@ -361,6 +367,45 @@
     font-weight: 700;
   }
 
+  .damage-source {
+    background: rgba(0,0,0,0.3);
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .damage-source.hero {
+    border-left-color: var(--purple);
+  }
+
+  .damage-source.other {
+    border-left-color: var(--green);
+  }
+
+  .damage-source-label {
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .damage-source-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .damage-source.hero .damage-source-value {
+    color: var(--purple);
+  }
+
+  .damage-source.other .damage-source-value {
+    color: var(--green);
+  }
+
   @keyframes fadeDown {
     from { opacity: 0; transform: translateY(-20px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -379,13 +424,47 @@
     margin-top: 16px;
     letter-spacing: 0.5px;
   }
+
+  .damage-breakdown {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 4px 0;
+  }
+
+  .breakdown-label {
+    color: var(--muted);
+  }
+
+  .breakdown-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .breakdown-value.total {
+    color: var(--accent2);
+    font-size: 14px;
+    font-weight: 700;
+    border-top: 1px solid var(--border);
+    padding-top: 6px;
+    margin-top: 6px;
+  }
 </style>
 </head>
 <body>
 
 <header>
   <div class="logo">⚡ EARTH<span>QUAKE</span> CALC</div>
-  <div class="subtitle">Clash of Clans · Spell Damage</div>
+  <div class="subtitle">Clash of Clans · Complete Damage</div>
 </header>
 
 <div class="card">
@@ -399,7 +478,7 @@
     </div>
     <div class="input-group">
       <label>EQ Damage %</label>
-      <input type="number" id="pct" placeholder="e.g. 29" min="1" max="100" step="0.1" oninput="calc()">
+      <input type="number" id="eqPct" placeholder="e.g. 29" min="0" max="100" step="0.1" oninput="calc()">
     </div>
   </div>
 
@@ -411,6 +490,32 @@
       <div class="count-display" id="eqCount">1</div>
       <button class="count-btn" onclick="changeEQ(1)">+</button>
       <div class="eq-icons" id="eqIcons"></div>
+    </div>
+  </div>
+
+  <!-- Hero Equipment Damage -->
+  <div class="section-label">Hero Equipment Damage</div>
+  <div class="input-row">
+    <div class="input-group">
+      <label>Damage % of Max HP</label>
+      <input type="number" id="heroPct" placeholder="e.g. 15" min="0" max="100" step="0.1" oninput="calc()">
+    </div>
+    <div class="input-group">
+      <label>Damage HP (Alternative)</label>
+      <input type="number" id="heroHp" placeholder="e.g. 225" min="0" oninput="calc()">
+    </div>
+  </div>
+
+  <!-- Other Damage (Spells, Troops, etc) -->
+  <div class="section-label">Other Damage (Spells/Troops/etc)</div>
+  <div class="input-row">
+    <div class="input-group">
+      <label>Damage % of Max HP</label>
+      <input type="number" id="otherPct" placeholder="e.g. 10" min="0" max="100" step="0.1" oninput="calc()">
+    </div>
+    <div class="input-group">
+      <label>Damage HP (Alternative)</label>
+      <input type="number" id="otherHp" placeholder="e.g. 150" min="0" oninput="calc()">
     </div>
   </div>
 
@@ -446,6 +551,26 @@
 
     <div class="divider"></div>
 
+    <!-- Damage Breakdown -->
+    <div class="damage-breakdown">
+      <div class="breakdown-row">
+        <span class="breakdown-label">⚡ Earthquake Spells</span>
+        <span class="breakdown-value" id="eqDmgShow">—</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-label">🛡️ Hero Equipment</span>
+        <span class="breakdown-value" id="heroDmgShow">—</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-label">⚔️ Other Damage</span>
+        <span class="breakdown-value" id="otherDmgShow">—</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-label breakdown-value total">COMBINED TOTAL</span>
+        <span class="breakdown-value total" id="combinedDmgShow">—</span>
+      </div>
+    </div>
+
     <!-- Summary stats -->
     <div class="stat-row">
       <span class="stat-key">Total % Dealt</span>
@@ -459,7 +584,7 @@
     <div class="divider"></div>
 
     <!-- Per spell breakdown -->
-    <div class="section-label" style="margin-bottom:8px">Per Spell Breakdown</div>
+    <div class="section-label" style="margin-bottom:8px">Earthquake Spell Breakdown</div>
     <table class="spell-table">
       <thead>
         <tr>
@@ -473,7 +598,7 @@
     </table>
   </div>
 
-  <div class="note">Formula: Nth spell = Base% ÷ (2N−1) · Each spell damages % of original max HP</div>
+  <div class="note">EQ Formula: Nth spell = Base% ÷ (2N−1) · Use either % or HP value for Hero Equipment & Other Damage (% takes priority)</div>
 </div>
 
 <script>
@@ -506,33 +631,70 @@
 
   function calc() {
     const hp = parseFloat(document.getElementById('hp').value);
-    const pct = parseFloat(document.getElementById('pct').value);
+    const eqPct = parseFloat(document.getElementById('eqPct').value) || 0;
+    const heroPct = parseFloat(document.getElementById('heroPct').value) || 0;
+    const heroHp = parseFloat(document.getElementById('heroHp').value) || 0;
+    const otherPct = parseFloat(document.getElementById('otherPct').value) || 0;
+    const otherHp = parseFloat(document.getElementById('otherHp').value) || 0;
+    
     const res = document.getElementById('results');
 
-    if (!hp || !pct || hp <= 0 || pct <= 0) { res.style.display = 'none'; return; }
+    if (!hp || hp <= 0) { res.style.display = 'none'; return; }
 
-    res.style.display = 'block';
-
-    // Per-spell damage
-    let spells = [];
-    let totalDmgPct = 0;
-    for (let n = 1; n <= eqCount; n++) {
-      const p = pct / (2 * n - 1);
-      const dmgHp = (p / 100) * hp;
-      spells.push({ pct: p, hp: dmgHp });
-      totalDmgPct += p;
+    // Calculate EQ damage
+    let eqSpells = [];
+    let eqTotalPct = 0;
+    if (eqPct > 0) {
+      for (let n = 1; n <= eqCount; n++) {
+        const p = eqPct / (2 * n - 1);
+        const dmgHp = (p / 100) * hp;
+        eqSpells.push({ pct: p, hp: dmgHp });
+        eqTotalPct += p;
+      }
     }
 
-    const totalDmgHp = Math.min((totalDmgPct / 100) * hp, hp);
+    // Calculate hero equipment damage
+    let heroDmgHp = 0;
+    let heroDmgPct = 0;
+    if (heroPct > 0) {
+      heroDmgPct = heroPct;
+      heroDmgHp = (heroPct / 100) * hp;
+    } else if (heroHp > 0) {
+      heroDmgHp = heroHp;
+      heroDmgPct = (heroHp / hp) * 100;
+    }
+
+    // Calculate other damage
+    let otherDmgHp = 0;
+    let otherDmgPct = 0;
+    if (otherPct > 0) {
+      otherDmgPct = otherPct;
+      otherDmgHp = (otherPct / 100) * hp;
+    } else if (otherHp > 0) {
+      otherDmgHp = otherHp;
+      otherDmgPct = (otherHp / hp) * 100;
+    }
+
+    // Calculate totals
+    const eqDmgHp = (eqTotalPct / 100) * hp;
+    const totalDmgHp = Math.min(eqDmgHp + heroDmgHp + otherDmgHp, hp);
+    const totalDmgPct = Math.min(eqTotalPct + heroDmgPct + otherDmgPct, 100);
     const remainHp = Math.max(hp - totalDmgHp, 0);
     const remainPct = (remainHp / hp) * 100;
-    const dmgPct = Math.min(totalDmgPct, 100);
+
+    res.style.display = 'block';
 
     // Update header values
     document.getElementById('totalDmg').textContent = Math.round(totalDmgHp).toLocaleString();
     document.getElementById('maxHpLabel').textContent = hp.toLocaleString();
     document.getElementById('totalPct').textContent = totalDmgPct.toFixed(1) + '%';
     document.getElementById('hpRemain').textContent = Math.round(remainHp).toLocaleString() + ' HP';
+
+    // Update damage breakdown
+    document.getElementById('eqDmgShow').textContent = Math.round(eqDmgHp).toLocaleString() + ' HP (' + eqTotalPct.toFixed(1) + '%)';
+    document.getElementById('heroDmgShow').textContent = Math.round(heroDmgHp).toLocaleString() + ' HP (' + heroDmgPct.toFixed(1) + '%)';
+    document.getElementById('otherDmgShow').textContent = Math.round(otherDmgHp).toLocaleString() + ' HP (' + otherDmgPct.toFixed(1) + '%)';
+    document.getElementById('combinedDmgShow').textContent = Math.round(totalDmgHp).toLocaleString() + ' HP (' + totalDmgPct.toFixed(1) + '%)';
 
     const badge = document.getElementById('remainBadge');
     badge.textContent = Math.round(remainHp).toLocaleString() + ' HP';
@@ -541,27 +703,29 @@
     // HP bar
     const hpFill = document.getElementById('hpFill');
     const dmgFill = document.getElementById('dmgFill');
-    const dmgBarPct = Math.min(dmgPct, 100);
+    const dmgBarPct = Math.min(totalDmgPct, 100);
     hpFill.style.width = (100 - dmgBarPct) + '%';
     hpFill.style.marginLeft = dmgBarPct + '%';
     dmgFill.style.width = dmgBarPct + '%';
 
-    // Spell rows
+    // Spell rows (only if EQ count > 0)
     const tbody = document.getElementById('spellRows');
     tbody.innerHTML = '';
-    const maxSpellHp = spells[0].hp;
-    spells.forEach((s, i) => {
-      const relPct = (s.hp / maxSpellHp) * 100;
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td class="spell-num">${i + 1}</td>
-        <td class="spell-pct">${s.pct.toFixed(2)}%</td>
-        <td class="spell-hp">${Math.round(s.hp).toLocaleString()}</td>
-        <td class="spell-bar-cell">
-          <div class="mini-bar"><div class="mini-bar-fill" style="width:${relPct}%"></div></div>
-        </td>`;
-      tbody.appendChild(tr);
-    });
+    if (eqSpells.length > 0) {
+      const maxSpellHp = eqSpells[0].hp;
+      eqSpells.forEach((s, i) => {
+        const relPct = (s.hp / maxSpellHp) * 100;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="spell-num">${i + 1}</td>
+          <td class="spell-pct">${s.pct.toFixed(2)}%</td>
+          <td class="spell-hp">${Math.round(s.hp).toLocaleString()}</td>
+          <td class="spell-bar-cell">
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${relPct}%"></div></div>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
   }
 
   // Init icons
